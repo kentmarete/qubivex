@@ -8,6 +8,11 @@ follow, not the newest tag.
 
 ## Unreleased
 
+- **`qubivex run` in a terminal shows the update notice** after its text and stats,
+  like other commands (it reads the cache only, so the run is not slowed). Not with
+  `--quiet`. `serve --detach`, `--status` and `--stop` show it too; a server in the
+  foreground, `bench` and `update` still do not.
+
 - **`qubivex --version` shows the update notice** (from #86). In a terminal it looks
   the latest version up at once (2 s at most, falling back to the cache), so a version
   released since the daily lookup is announced straight away. Its stdout line is

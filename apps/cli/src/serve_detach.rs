@@ -43,6 +43,14 @@ pub(crate) struct ServeArgs {
     detached_child: bool,
 }
 
+impl ServeArgs {
+    /// Whether the command returns at once (`--detach`, `--status`, `--stop`) rather
+    /// than running the server here until it is stopped.
+    pub(crate) fn returns_at_once(&self) -> bool {
+        (self.detach || self.status || self.stop) && !self.detached_child
+    }
+}
+
 /// Runs `qubivex serve` with `args`.
 pub(crate) fn serve(args: &ServeArgs) -> Result<(), String> {
     if args.status {
