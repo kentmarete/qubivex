@@ -17,8 +17,9 @@
 //!   the cache holds, and falls back to the cache when the lookup fails. A release made
 //!   since the last daily lookup is therefore seen at once.
 //! - The notice goes to stderr, after the command's output, and only when stdout and
-//!   stderr are both terminals, the command is not one whose output must stay clean
-//!   (`run`, `serve`, `bench`, `update`, `--json`), and neither
+//!   stderr are both terminals, the command is not one whose output must stay clean or
+//!   that runs until stopped (`run --quiet`, `serve` in the foreground, `bench`,
+//!   `update`, `--json`; see `Command::allows_update_notice`), and neither
 //!   `QUBIVEX_NO_UPDATE_CHECK` nor `CI` is set. `--version` keeps its one stdout line.
 
 mod cache;

@@ -1033,18 +1033,18 @@ where
 }
 
 impl Command {
-    /// Whether the update notice may follow this command. Not after commands that run
-    /// models or a server, whose output and timing must stay as they are, nor after
-    /// `update` itself.
+    /// Whether the update notice may follow this command. It follows `run` once the text
+    /// is out (the notice only reads the cache), but not `run --quiet`, whose output is
+    /// the text alone. Not after a server in the foreground, which ends only when
+    /// stopped (`serve --detach`, `--status` and `--stop` return at once and allow it),
+    /// nor after `bench`, whose timing must stay as it is, nor after `update` itself.
     fn allows_update_notice(&self) -> bool {
-        !matches!(
-            self,
-            Self::Run { .. }
-                | Self::Serve(_)
-                | Self::Bench { .. }
-                | Self::Update(_)
-                | Self::RefreshUpdateCheck { .. }
-        )
+        match self {
+            Self::Run { quiet, .. } => !quiet,
+            Self::Serve(args) => args.returns_at_once(),
+            Self::Bench { .. } | Self::Update(_) | Self::RefreshUpdateCheck { .. } => false,
+            _ => true,
+        }
     }
 }
 
@@ -1313,5 +1313,35 @@ mod tests {
     #[test]
     fn cli_definition_is_valid() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn which_commands_the_update_notice_may_follow() {
+        let allows = |args: &[&str]| {
+            let mut all = vec!["qubivex"];
+            all.extend_from_slice(args);
+            Cli::try_parse_from(all)
+                .unwrap_or_else(|e| panic!("{args:?}: {e}"))
+                .command
+                .allows_update_notice()
+        };
+        for args in [
+            &["run", "--model", "m", "--prompt", "hi"][..],
+            &["serve", "--detach"],
+            &["serve", "--status"],
+            &["serve", "--stop"],
+            &["system"],
+        ] {
+            assert!(allows(args), "{args:?}");
+        }
+        for args in [
+            &["run", "--model", "m", "--prompt", "hi", "--quiet"][..],
+            &["serve"],
+            &["bench", "--model", "m"],
+            &["update"],
+            &["refresh-update-check", "--url", "http://127.0.0.1/"],
+        ] {
+            assert!(!allows(args), "{args:?}");
+        }
     }
 }

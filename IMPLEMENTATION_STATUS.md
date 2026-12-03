@@ -3,6 +3,8 @@
 Last updated: 2026-11-22
 
 ## Current phase
+**`run` update notice (2026-12-03, branch `run-update-notice`).** The #86 notice now follows `qubivex run` in a terminal (not `--quiet`), and `serve --detach`/`--status`/`--stop` (`ServeArgs::returns_at_once`); foreground `serve`, `bench`, `update` unchanged. It reads the cache only. Test: `which_commands_the_update_notice_may_follow`.
+
 **`--version` update notice (2026-11-22, branch `version-update-notice`).** `qubivex --version` in a terminal shows the #86 notice after its line, looking the latest up at once (2 s, `update_check::after_version`, recorded in the cache; the cache answers on a failure), so a release since the daily lookup is seen straight away. Piped, `CI` and `QUBIVEX_NO_UPDATE_CHECK` unchanged. Tests: `version_looks_up_the_latest_now`, `version_falls_back_to_the_cache`.
 
 **Context management (2026-11-22, branch `context-engine`).** Decision: ADR-021 (Proposed); guide: `docs/serving/context-management.md`.
